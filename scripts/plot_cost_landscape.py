@@ -1,7 +1,7 @@
 """CVaR cost-landscape figure (alpha = 0.25) over the QAOA angles (gamma, beta).
 
 Reads results/cost_landscape_cvar_a0.25.npz (one 1000 x 1000 grid per model)
-and draws the six-panel figure. Uses the sequential 'viridis' colormap, whose
+and draws the five-panel figure. Uses the sequential 'viridis' colormap, whose
 lightness rises monotonically, so the figure reads in black and white.
 The filled contours are rasterized to keep the PDF small.
 
@@ -26,7 +26,6 @@ PANELS = [
     ("QUBO (XY)", "(c) XY mixer"),
     ("RQUBO tight", "(d) Tight penalty"),
     ("RQUBO naive", "(e) Naive penalty"),
-    ("RQUBO (Dicke)", "(f) Dicke initial state"),
 ]
 
 plt.rcParams.update({
@@ -47,7 +46,9 @@ def main(npz_path, out_stem):
     fig = plt.figure(figsize=(17, 8.8))
     gs = fig.add_gridspec(2, 6, wspace=0.55, hspace=0.38, left=0.065,
                           right=0.98, top=0.90, bottom=0.09)
-    axes = [fig.add_subplot(gs[r, c:c + 2]) for r in (0, 1) for c in (0, 2, 4)]
+    # Three panels on top, two centered below.
+    slots = [(0, 0), (0, 2), (0, 4), (1, 1), (1, 3)]
+    axes = [fig.add_subplot(gs[r, c:c + 2]) for r, c in slots]
 
     for j, (ax, (label, title)) in enumerate(zip(axes, PANELS)):
         land = d[f"landscape_{key(label)}"].astype(float)
@@ -56,7 +57,7 @@ def main(npz_path, out_stem):
         cax = make_axes_locatable(ax).append_axes("right", size="3.2%", pad=0.12)
         cbar = fig.colorbar(cf, cax=cax)
         cbar.ax.tick_params(labelsize=9)
-        if j in (2, 5):
+        if j in (2, 4):
             cbar.set_label(r"CVaR$_\alpha$ objective", fontsize=10)
 
         gopt, bopt, _ = d[f"optimum_{key(label)}"]
@@ -74,7 +75,7 @@ def main(npz_path, out_stem):
 
     axes[0].set_ylabel(r"$\beta$")
     axes[3].set_ylabel(r"$\beta$")
-    for ax in (axes[1], axes[2], axes[4], axes[5]):
+    for ax in (axes[1], axes[2], axes[4]):
         ax.tick_params(axis="y", labelleft=False)
 
     out = Path(out_stem)
