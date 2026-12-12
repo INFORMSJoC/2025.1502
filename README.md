@@ -1,13 +1,13 @@
 [![INFORMS Journal on Computing Logo](https://INFORMSJoC.github.io/logos/INFORMS_Journal_on_Computing_Header.jpg)](https://pubsonline.informs.org/journal/ijoc)
 
-# Characterizing QUBO Reformulations of the Max k-Cut Problem for Quantum Computing
+# Characterizing QUBO Reformulations of the Max-k-Cut Problem for Quantum Computing
 
 This archive is distributed in association with the [INFORMS Journal on
 Computing](https://pubsonline.informs.org/journal/ijoc) under the [MIT License](LICENSE).
 
 The software and data in this repository are a snapshot of the software and data
 that were used in the research reported on in the paper
-[Characterizing QUBO reformulations of the max k-cut problem for quantum computing](https://doi.org/10.1287/ijoc.2025.1502)
+[Characterizing QUBO Reformulations of the Max-k-Cut Problem for Quantum Computing](https://doi.org/10.1287/ijoc.2025.1502)
 by A. Harkness, H. Validi, R. Fakhimi, I. V. Hicks, S. Stein, T. Terlaky, and L. F. Zuluaga.
 The snapshot is based on
 [this SHA](https://github.com/AdrianHarkness/Max_K_Cut/commit/7bfe538702b057fa81d1e3bf3c420e989fff3229)
@@ -31,7 +31,7 @@ Below is the BibTex for citing this snapshot of the repository.
 @misc{Harkness2026MaxKCut,
   author =        {A. Harkness and H. Validi and R. Fakhimi and I. V. Hicks and S. Stein and T. Terlaky and L. F. Zuluaga},
   publisher =     {INFORMS Journal on Computing},
-  title =         {{Characterizing QUBO Reformulations of the Max k-Cut Problem for Quantum Computing}},
+  title =         {{Characterizing QUBO Reformulations of the Max-k-Cut Problem for Quantum Computing}},
   year =          {2026},
   doi =           {10.1287/ijoc.2025.1502.cd},
   url =           {https://github.com/INFORMSJoC/2025.1502},
