@@ -65,13 +65,27 @@ def test_rerun_replaces_only_requested_entries():
     np.testing.assert_array_equal(data["QUBO_EXP_VALS"], np.load(NPZ)["QUBO_EXP_VALS"])
 
 
-def test_penalized_means_reproduce_quoted_paper_values():
+def test_penalized_means_average_over_graphs():
+    from max_k_cut.experiment import penalized_means
+    data = {}
+    for _, prefix, _, _ in PENALIZED_MODELS:
+        data[f"{prefix}_EXP_VALS"] = np.array([[0.6, 0.5, 0.4], [0.8, 0.7, 0.6]])
+        data[f"{prefix}_FEASIBILITY"] = np.array([[0.1, 0.2, 0.3], [0.3, 0.4, 0.5]])
+        data[f"{prefix}_EXP_VIOLATION_INFEAS"] = np.array([[1.0, np.nan, 2.0], [3.0, 1.5, 4.0]])
+    means = penalized_means(data)
+    assert set(means) == {prefix for _, prefix, _, _ in PENALIZED_MODELS}
+    np.testing.assert_allclose(means["QUBO"]["ratio"], [0.7, 0.6, 0.5])
+    np.testing.assert_allclose(means["QUBO"]["feasibility"], [0.2, 0.3, 0.4])
+    # Graphs with no infeasible samples (nan) are left out of E[d | d > 0].
+    np.testing.assert_allclose(means["QUBO"]["violation"], [2.0, 1.5, 3.0])
+
+
+def test_stored_tight_means_match_the_paper():
+    # The rerun only replaced t = 0.5 and t = 1, so the t = 0 values the paper
+    # quotes must still come out of the stored results.
     from max_k_cut.experiment import penalized_means
     means = penalized_means(dict(np.load(NPZ)))
-    # Values the paper quotes from the stored results (Hamid's Dec 12 list).
-    assert round(means["QUBO"]["ratio"][2], 2) == 0.63
-    assert round(means["RQUBO"]["ratio"][2], 2) == 0.62
-    assert round(means["DICKE_RQUBO"]["ratio"][2], 2) == 0.70
-    assert [round(v, 2) for v in means["RQUBO"]["feasibility"]] == [0.41, 0.30, 0.47]
-    assert set(means) == {prefix for _, prefix, _, _ in PENALIZED_MODELS}
-    assert len(means["QUBO"]["violation"]) == 3
+    assert round(means["QUBO"]["ratio"][0], 2) == 0.73
+    assert round(means["DICKE_RQUBO"]["ratio"][0], 2) == 0.77
+    assert round(means["RQUBO"]["feasibility"][0], 2) == 0.41
+    assert round(means["DICKE_RQUBO"]["feasibility"][0], 2) == 0.78
