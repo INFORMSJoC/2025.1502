@@ -27,8 +27,8 @@ CURVES = [
 ]
 # Penalty-free baselines, drawn as horizontal reference lines.
 BASELINES = [
-    ("XY Mixer", "XY_MIXER", "#CC3311", (0, (3, 1, 1, 1)), "P"),
-    ("XY Mixer (no agg)", "XY_MIXER_NO_AGG", "#56B4E9", (0, (8, 3)), "X"),
+    ("XY-mixer", "XY_MIXER", "#CC3311", (0, (3, 1, 1, 1)), "P"),
+    ("XY-mixer (no agg)", "XY_MIXER_NO_AGG", "#56B4E9", (0, (8, 3)), "X"),
 ]
 FILL_ALPHA = 0.10
 
@@ -85,11 +85,6 @@ def main(npz_path, out_stem):
     out = Path(out_stem)
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(f"{out}.pdf", bbox_inches="tight")
-    fig.savefig(f"{out}.png", dpi=200, bbox_inches="tight")
-    # Grayscale preview to check black-and-white readability.
-    from PIL import Image
-    Image.open(f"{out}.png").convert("L").save(
-        out.parent / (out.name + "_grayscale_preview.png"))
     print("wrote", f"{out}.pdf")
 
 

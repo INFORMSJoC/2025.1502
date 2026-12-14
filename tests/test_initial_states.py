@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import networkx as nx
 import numpy as np
+import pytest
 from qiskit.quantum_info import Statevector
 from qiskit_optimization.translators import from_docplex_mp
 
@@ -84,12 +85,8 @@ def test_per_node_color_marginals_uniform():
 
 
 def test_invalid_K_raises():
-    try:
+    with pytest.raises(ValueError):
         prepare_reduced_dicke_state_qiskit(1)
-    except ValueError:
-        pass
-    else:
-        raise AssertionError("Expected ValueError for K=1")
 
 
 if __name__ == "__main__":

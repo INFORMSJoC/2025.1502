@@ -15,9 +15,11 @@ from .models import (
 
 from .penalties import (
     tight_qubo_penalty,
+    conjectured_qubo_penalty,
     naive_qubo_penalty,
     interpolated_qubo_penalty,
     tight_rqubo_penalty,
+    conjectured_rqubo_penalty,
     naive_rqubo_penalty,
     interpolated_rqubo_penalty,
 )
@@ -66,9 +68,11 @@ __all__ = [
     "docplex_RQUBO",
     # Penalties
     "tight_qubo_penalty",
+    "conjectured_qubo_penalty",
     "naive_qubo_penalty",
     "interpolated_qubo_penalty",
     "tight_rqubo_penalty",
+    "conjectured_rqubo_penalty",
     "naive_rqubo_penalty",
     "interpolated_rqubo_penalty",
     # Helpers

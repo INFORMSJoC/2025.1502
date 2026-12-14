@@ -8,12 +8,7 @@ This example demonstrates how to:
 4. Analyze results
 """
 
-import sys
-import os
-
-# Add parent directory to path to import max_k_cut
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-
+# Requires the max_k_cut package to be installed (see the README: `uv sync` or `pip install -e .`).
 from max_k_cut import (
     generate_graph,
     docplex_QUBO,

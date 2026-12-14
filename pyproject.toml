@@ -4,7 +4,15 @@ version = "0.1.0"
 description = "Characterization of QUBO reformulations for the max k-cut problem using QAOA"
 readme = "README.md"
 license = { file = "LICENSE" }
-authors = [{ name = "Adrian Harkness", email = "adh323@lehigh.edu" }]
+authors = [
+    { name = "Adrian Harkness", email = "adh323@lehigh.edu" },
+    { name = "Hamidreza Validi", email = "hvalidi@ttu.edu" },
+    { name = "Ramin Fakhimi", email = "fakhimi@lehigh.edu" },
+    { name = "Illya V. Hicks", email = "ivhicks@rice.edu" },
+    { name = "Samuel Stein", email = "samuel.stein@pnnl.gov" },
+    { name = "Tamás Terlaky", email = "terlaky@lehigh.edu" },
+    { name = "Luis F. Zuluaga", email = "luis.zuluaga@lehigh.edu" },
+]
 # Floor: qiskit-ibm-runtime 0.44.1 requires >=3.10.
 # Ceiling: cplex ships wheels only through 3.11.
 requires-python = ">=3.10,<3.12"
@@ -34,7 +42,8 @@ dependencies = [
 ]
 
 [project.urls]
-Paper = "https://arxiv.org/abs/2511.01108"
+Paper = "https://doi.org/10.1287/ijoc.2025.1502"
+arXiv = "https://arxiv.org/abs/2511.01108"
 
 [dependency-groups]
 # Installed by `uv sync` by default; not required to consume the library itself.
