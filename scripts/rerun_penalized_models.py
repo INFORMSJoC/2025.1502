@@ -1,4 +1,4 @@
-"""Rerun the penalized models of generate_results.ipynb at t = 0.5 and t = 1.
+"""Rerun the penalized models of generate_results.ipynb at t = 0.5 and t = 1 (default).
 
 The naive penalty changed to max(n/k, k*m) after review (Hamid Validi, Dec 2026),
 so every interpolated run with t > 0 changes; the t = 0 (tight penalty) runs and
@@ -18,6 +18,11 @@ or load a saved snapshot:
 
 Use --noiseless for a quick check without any noise model. Results are written
 after each graph, so an interrupted run can continue with --graphs.
+
+To put every stored result on the same settings (shots, Qiskit version, noise
+model), rerun the tight penalty and the XY-mixer baselines as well:
+
+    python scripts/rerun_penalized_models.py --noise-model results/noise_model_ibm_boston.pkl --t 0 --xy-baselines
 """
 
 import argparse
@@ -35,6 +40,7 @@ from max_k_cut.experiment import (
     penalized_means,
     raw_samples_to_arrays,
     rerun_penalized_models,
+    rerun_xy_mixer_baselines,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -90,6 +96,10 @@ def parse_args(argv=None):
                         help="COBYLA iteration cap (default: COBYLA's own default, as in the paper)")
     parser.add_argument("--graphs", type=int, nargs="+", default=None,
                         help="instance indices to rerun (default: all)")
+    parser.add_argument("--t", type=float, nargs="+", default=[0.5, 1.0],
+                        help="penalty levels t to rerun (default: 0.5 1)")
+    parser.add_argument("--xy-baselines", action="store_true",
+                        help="also rerun the XY-mixer baselines (with and without CVaR)")
     parser.add_argument("--results", default=str(RESULTS))
     parser.add_argument("--raw", default=str(RAW))
     parser.add_argument("--out-results", default=None, help="default: overwrite --results")
@@ -106,6 +116,10 @@ def print_means(data):
             print(f"  {prefix:20s} t={t:.2f}: ratio={means['ratio'][ti]:.3f}, "
                   f"P_feas={means['feasibility'][ti]:.3f}, "
                   f"E[d|d>0]={means['violation'][ti]:.3f}")
+    for prefix in ("XY_MIXER", "XY_MIXER_NO_AGG"):
+        print(f"  {prefix:20s}       : ratio={data[f'{prefix}_EXP_VALS'].mean():.3f}, "
+              f"P_feas={data[f'{prefix}_FEASIBILITY'].mean():.3f}, "
+              f"E[d|d>0]={np.nanmean(data[f'{prefix}_EXP_VIOLATION_INFEAS']):.3f}")
 
 
 def main(argv=None):
@@ -125,8 +139,14 @@ def main(argv=None):
     optimizers = build_optimizers(make_sampler(args), graphs[0].number_of_nodes(), k,
                                   REPS, initial_point, CVAR_ALPHA, optimizer)
 
-    t_indices = [i for i, t in enumerate(data["penalty_list"]) if t > 0]
+    penalty_list = list(data["penalty_list"])
+    unknown = [t for t in args.t if not np.isclose(penalty_list, t).any()]
+    assert not unknown, f"--t {unknown} not in the stored penalty levels {penalty_list}"
+    t_indices = [i for i, t in enumerate(penalty_list) if np.isclose(args.t, t).any()]
     for g in args.graphs if args.graphs is not None else range(len(graphs)):
+        if args.xy_baselines:
+            data, raw = rerun_xy_mixer_baselines(data, raw, [graphs[g]], k, optimizers,
+                                                 graph_indices=[g])
         data, raw = rerun_penalized_models(data, raw, [graphs[g]], k, optimizers,
                                            t_indices=t_indices, graph_indices=[g])
         np.savez(out_results, **data)

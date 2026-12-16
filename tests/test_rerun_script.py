@@ -39,6 +39,25 @@ def test_noiseless_smoke_run_updates_graph_0_at_t_half_and_one(tmp_path):
     assert "t=0.50" in stdout and "t=1.00" in stdout
 
 
+def test_tight_and_baseline_rerun_updates_only_t_zero_and_xy(tmp_path):
+    stdout, new, out_pkl = run_script(tmp_path, "--t", "0", "--xy-baselines")
+    old = dict(np.load(NPZ))
+    with open(PKL, "rb") as f:
+        old_raw = pickle.load(f)
+    with open(out_pkl, "rb") as f:
+        raw = pickle.load(f)
+    # t = 0 and the XY baselines of graph 0 are rerun.
+    assert raw[(0, "QUBO", 0)]["x"].shape[0] <= 64
+    assert raw[(0, "XY Mixer", None)]["x"].shape[0] <= 64
+    assert raw[(0, "XY Mixer (No Agg)", None)]["x"].shape[0] <= 64
+    # t = 0.5 and t = 1, and the other graphs, keep the stored results.
+    np.testing.assert_array_equal(raw[(0, "QUBO", 1)]["x"], old_raw[(0, "QUBO", 1)]["x"])
+    np.testing.assert_array_equal(new["QUBO_EXP_VALS"][:, 1:], old["QUBO_EXP_VALS"][:, 1:])
+    np.testing.assert_array_equal(new["QUBO_EXP_VALS"][1:], old["QUBO_EXP_VALS"][1:])
+    np.testing.assert_array_equal(new["XY_MIXER_EXP_VALS"][1:], old["XY_MIXER_EXP_VALS"][1:])
+    assert "XY Mixer" in stdout
+
+
 def test_runs_are_reproducible_with_the_same_seed(tmp_path):
     (tmp_path / "a").mkdir()
     (tmp_path / "b").mkdir()

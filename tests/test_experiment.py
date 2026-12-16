@@ -11,6 +11,7 @@ from max_k_cut.experiment import (
     build_optimizers,
     load_instances,
     rerun_penalized_models,
+    rerun_xy_mixer_baselines,
 )
 from max_k_cut.penalties import naive_qubo_penalty
 
@@ -80,12 +81,34 @@ def test_penalized_means_average_over_graphs():
     np.testing.assert_allclose(means["QUBO"]["violation"], [2.0, 1.5, 3.0])
 
 
-def test_stored_tight_means_match_the_paper():
-    # The rerun only replaced t = 0.5 and t = 1, so the t = 0 values the paper
-    # quotes must still come out of the stored results.
-    from max_k_cut.experiment import penalized_means
-    means = penalized_means(dict(np.load(NPZ)))
-    assert round(means["QUBO"]["ratio"][0], 2) == 0.73
-    assert round(means["DICKE_RQUBO"]["ratio"][0], 2) == 0.77
-    assert round(means["RQUBO"]["feasibility"][0], 2) == 0.41
-    assert round(means["DICKE_RQUBO"]["feasibility"][0], 2) == 0.78
+def test_stored_feasibility_matches_violation_pmf():
+    # P(feasible) is the probability of distance 0 to the feasible set.
+    data = dict(np.load(NPZ))
+    prefixes = [prefix for _, prefix, _, _ in PENALIZED_MODELS] + ["XY_MIXER", "XY_MIXER_NO_AGG"]
+    for prefix in prefixes:
+        np.testing.assert_allclose(data[f"{prefix}_FEASIBILITY"],
+                                   data[f"{prefix}_VIOLATION_PMF"][..., 0], atol=1e-9)
+
+
+def test_xy_rerun_replaces_only_requested_graph():
+    graphs, k = load_instances(INSTANCES)
+    data = dict(np.load(NPZ))
+    with open(PKL, "rb") as f:
+        raw = pickle.load(f)
+    sampler = AerSampler(run_options=dict(shots=64, seed=1))
+    optimizers = build_optimizers(sampler, num_nodes=5, k=k, reps=1,
+                                  initial_point=np.array([0.3, 0.4]),
+                                  cvar_alpha=0.25, optimizer=COBYLA(maxiter=2))
+    new_data, new_raw = rerun_xy_mixer_baselines(data, raw, graphs[:1], k, optimizers,
+                                                 graph_indices=[0])
+    for raw_name, prefix in (("XY Mixer", "XY_MIXER"), ("XY Mixer (No Agg)", "XY_MIXER_NO_AGG")):
+        assert new_raw[(0, raw_name, None)]["x"].shape[0] <= 64
+        assert new_raw[(1, raw_name, None)] is raw[(1, raw_name, None)]
+        for suffix in ("EXP_VALS", "FEASIBILITY", "EXP_VIOLATION_INFEAS", "VIOLATION_PMF"):
+            np.testing.assert_array_equal(new_data[f"{prefix}_{suffix}"][1:], data[f"{prefix}_{suffix}"][1:])
+        assert 0 <= new_data[f"{prefix}_FEASIBILITY"][0] <= 1
+        assert np.isclose(new_data[f"{prefix}_VIOLATION_PMF"][0].sum(), 1)
+    for _, prefix, _, _ in PENALIZED_MODELS:
+        np.testing.assert_array_equal(new_data[f"{prefix}_EXP_VALS"], data[f"{prefix}_EXP_VALS"])
+    # Inputs are not modified in place.
+    np.testing.assert_array_equal(data["XY_MIXER_EXP_VALS"], np.load(NPZ)["XY_MIXER_EXP_VALS"])

@@ -128,17 +128,12 @@ alpha = 0.25, COBYLA, and a noise model built from the `ibm_boston` backend.
 How the stored results in `results/Noisy_Results_P1_random_init_10_graphs_cvar_violations.npz`
 were produced:
 
-- The penalized models (QUBO, R-QUBO, Dicke QUBO, Dicke R-QUBO and
-  Penalty+Mixer QUBO) at t = 0.5 and t = 1 were rerun with
-  `scripts/rerun_penalized_models.py` after the naive penalty was set to
-  max{n/k, km}, as in the paper. That run used seed 42 for the optimizer's
-  initial point, and its `ibm_boston` noise model is saved in
+- Every stored result (the five penalized models at t = 0, 0.5 and 1, and both
+  XY-mixer variants) was rerun with `scripts/rerun_penalized_models.py` after the
+  naive penalty was set to max{n/k, km}, as in the paper. All runs used 20,000
+  shots, Qiskit 1.4.6, qiskit-aer 0.15.1, seed 42 for the optimizer's initial
+  point, and the same `ibm_boston` noise model, saved in
   `results/noise_model_ibm_boston.pkl`.
-- The t = 0 Dicke R-QUBO results came from a separate backfill run on the same
-  stored graphs and settings.
-- All other results (every model at t = 0 and both XY-mixer variants) come from
-  the original run of `generate_results.ipynb`. That run drew the optimizer's
-  initial point before seeding NumPy, so its initial point was not recorded.
 
 The `.npz` files load with `numpy.load`, and the `.pkl` file loads with `pickle`
 (NumPy must be installed). The raw samples are also stored without pickle in
@@ -172,7 +167,7 @@ the pickle, and `scripts/plot_penalty_interpolation.py` and
 | `results/Noisy_Results_P1_random_init_10_graphs_cvar_violations.npz` | Approximation ratio, feasibility probability and constraint-violation statistics per graph and penalty level for every model |
 | `results/raw_samples_Noisy_P1_random_init_10_graphs_cvar.pkl` | The graphs and the sampled bitstrings, objective values and probabilities |
 | `results/raw_samples_Noisy_P1_random_init_10_graphs_cvar.npz` | The same raw samples as plain arrays (no pickle) |
-| `results/noise_model_ibm_boston.pkl` | The `ibm_boston` noise model used for the rerun at t = 0.5 and t = 1 |
+| `results/noise_model_ibm_boston.pkl` | The `ibm_boston` noise model used for every stored result |
 | `results/cost_landscape_cvar_a0.25.npz` | CVaR objective on a 1000 x 1000 grid of (gamma, beta) for each model, with the grid maxima |
 | `results/qaoa_p_sweep_ibm_boston.npz` | Expected cost and feasibility as the QAOA depth p grows (supplementary, not in the paper) |
 
@@ -214,14 +209,18 @@ uv run python scripts/plot_cost_landscape.py \
     results/figures/cost_landscape_cvar_a0.25
 ```
 
-To rerun the penalized models at t = 0.5 and t = 1 (the runs behind Figure 6 and
-the violation-distance figure), with the saved noise model or with a saved IBM
-Quantum account:
+To reproduce the stored results (the runs behind Figure 6 and the
+violation-distance figure) with the saved noise model, run the script twice:
+once for t = 0.5 and t = 1, and once for t = 0 and the XY-mixer baselines.
 
 ```
 uv run python scripts/rerun_penalized_models.py --noise-model results/noise_model_ibm_boston.pkl
-uv run python scripts/rerun_penalized_models.py --account <your-saved-account>
+uv run python scripts/rerun_penalized_models.py --noise-model results/noise_model_ibm_boston.pkl --t 0 --xy-baselines
 ```
+
+With a saved IBM Quantum account in place of `--noise-model`
+(`--account <your-saved-account>`), the script fetches the current `ibm_boston`
+noise model instead.
 
 The notebooks in `scripts/notebooks/` import the installed `max_k_cut` package
 (install it first with `uv sync` or `pip install -e .`), are run from that

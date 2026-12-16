@@ -25,7 +25,7 @@ from .helpers import (
     feasibility_filter,
     hamming_distance_to_feasibility,
 )
-from .models import docplex_QUBO, docplex_RQUBO
+from .models import docplex_QUBO, docplex_QUBO_no_constraints, docplex_RQUBO
 from .penalties import interpolated_qubo_penalty, interpolated_rqubo_penalty
 from .qaoa import run_qaoa_extract_samples
 
@@ -55,19 +55,25 @@ def load_instances(instances_dir):
 
 
 def build_optimizers(sampler, num_nodes, k, reps, initial_point, cvar_alpha, optimizer):
-    """The four QAOA set-ups of generate_results.ipynb used by the penalized models."""
+    """The QAOA set-ups of generate_results.ipynb: four for the penalized models and
+    the XY-mixer baseline without CVaR aggregation."""
     def qaoa(**kwargs):
         return MinimumEigenOptimizer(QAOA(
             sampler=sampler, optimizer=optimizer, reps=reps,
             initial_point=initial_point, aggregation=cvar_alpha, **kwargs))
 
     beta = Parameter("β")
+    mixer = create_ring_xy_mixer(num_nodes, k, beta)
+    dicke = create_dicke_initial_state(num_nodes, k)
     return {
         "penalty": qaoa(),
-        "dicke_qubo": qaoa(initial_state=create_dicke_initial_state(num_nodes, k)),
+        "dicke_qubo": qaoa(initial_state=dicke),
         "dicke_rqubo": qaoa(initial_state=create_reduced_dicke_initial_state(num_nodes, k)),
-        "xy_mixer": qaoa(initial_state=create_dicke_initial_state(num_nodes, k),
-                         mixer=create_ring_xy_mixer(num_nodes, k, beta)),
+        "xy_mixer": qaoa(initial_state=dicke, mixer=mixer),
+        # XY-mixer baseline without CVaR aggregation (standard expectation value).
+        "xy_mixer_no_agg": MinimumEigenOptimizer(QAOA(
+            sampler=sampler, optimizer=optimizer, reps=reps, initial_point=initial_point,
+            initial_state=dicke, mixer=mixer)),
     }
 
 
@@ -118,6 +124,37 @@ def rerun_penalized_models(data, raw, graphs, k, optimizers, t_indices, graph_in
                 new_data[f"{prefix}_EXP_VIOLATION_INFEAS"][g, ti] = exp_viol
                 print(f"graph {g}, t={t:.2f}, {raw_name}: ratio={exp_val:.4f}, "
                       f"P_feas={feas:.4f}, E[d|d>0]={exp_viol:.4f}", flush=True)
+    return new_data, new_raw
+
+
+XY_BASELINES = [
+    ("XY Mixer", "XY_MIXER", "xy_mixer"),
+    ("XY Mixer (No Agg)", "XY_MIXER_NO_AGG", "xy_mixer_no_agg"),
+]
+
+
+def rerun_xy_mixer_baselines(data, raw, graphs, k, optimizers, graph_indices):
+    """Rerun the XY-mixer baselines (no penalty, so one run per graph) on `graphs`.
+
+    Same conventions as rerun_penalized_models; returns new copies of `data` and `raw`.
+    """
+    new_data = {key: np.array(val, copy=True) for key, val in data.items()}
+    new_raw = copy.copy(raw)
+    for G, g in zip(graphs, graph_indices):
+        model = docplex_QUBO_no_constraints(G, k, "Max-K-Cut")
+        for raw_name, prefix, opt_key in XY_BASELINES:
+            with contextlib.redirect_stdout(io.StringIO()):
+                result = run_qaoa_extract_samples([model], [raw_name],
+                                                  optimizer=optimizers[opt_key])
+            samples = result[raw_name]["samples"]
+            new_raw[(g, raw_name, None)] = pack_samples(samples)
+            exp_val, feas, pmf, exp_viol = _summarize(G, k, samples, "QUBO (XY Mixer)")
+            new_data[f"{prefix}_EXP_VALS"][g] = exp_val
+            new_data[f"{prefix}_FEASIBILITY"][g] = feas
+            new_data[f"{prefix}_VIOLATION_PMF"][g] = pmf
+            new_data[f"{prefix}_EXP_VIOLATION_INFEAS"][g] = exp_viol
+            print(f"graph {g}, {raw_name}: ratio={exp_val:.4f}, "
+                  f"P_feas={feas:.4f}, E[d|d>0]={exp_viol:.4f}", flush=True)
     return new_data, new_raw
 
 
