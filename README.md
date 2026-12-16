@@ -10,7 +10,7 @@ that were used in the research reported on in the paper
 [Characterizing QUBO reformulations of the max k-cut problem for quantum computing](https://doi.org/10.1287/ijoc.2025.1502)
 by A. Harkness, H. Validi, R. Fakhimi, I. V. Hicks, S. Stein, T. Terlaky, and L. F. Zuluaga.
 The snapshot is based on
-[this SHA](https://github.com/AdrianHarkness/Max_K_Cut/commit/da28e8918fc42a6305e37c52dc1df3fad8e860b1)
+[this SHA](https://github.com/AdrianHarkness/Max_K_Cut/commit/4ad2b384d2d32fde1ed541f04fa2f3c2051851ff)
 in the development repository.
 
 **Important: This code is being developed on an on-going basis at
