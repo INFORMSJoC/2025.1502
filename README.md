@@ -175,12 +175,12 @@ The figures in `results/figures/` map to the paper as follows:
 
 | File | Figure |
 |---|---|
-| `penalty_interpolation.pdf` | Paper, Figure 6 |
-| `cost_landscape_cvar_a0.25.pdf` | Paper, Figure 7 |
-| `violation_distance_Noisy_Results_P1_random_init_10_graphs_cvar_violations.pdf` | Online Supplement, Figure 3 |
-| `resource_stacked_bars_Noisy_Results_P1_random_init_10_graphs_cvar_violations.pdf` | Online Supplement, Figure 4 |
-| `resource_pareto_Noisy_Results_P1_random_init_10_graphs_cvar_violations.pdf` | Online Supplement, Figure 5 |
-| `resource_scaling_*.pdf`, `resource_interaction_graphs_*.pdf` | Supplementary, not in the paper |
+| [`penalty_interpolation.pdf`](results/figures/penalty_interpolation.pdf) | Paper, Figure 6 |
+| [`cost_landscape_cvar_a0.25.pdf`](results/figures/cost_landscape_cvar_a0.25.pdf) | Paper, Figure 7 |
+| [`violation_distance_Noisy_Results_P1_random_init_10_graphs_cvar_violations.pdf`](results/figures/violation_distance_Noisy_Results_P1_random_init_10_graphs_cvar_violations.pdf) | Online Supplement, Figure 3 |
+| [`resource_stacked_bars_Noisy_Results_P1_random_init_10_graphs_cvar_violations.pdf`](results/figures/resource_stacked_bars_Noisy_Results_P1_random_init_10_graphs_cvar_violations.pdf) | Online Supplement, Figure 4 |
+| [`resource_pareto_Noisy_Results_P1_random_init_10_graphs_cvar_violations.pdf`](results/figures/resource_pareto_Noisy_Results_P1_random_init_10_graphs_cvar_violations.pdf) | Online Supplement, Figure 5 |
+| [`resource_scaling_Noisy_Results_P1_random_init_10_graphs_cvar_violations.pdf`](results/figures/resource_scaling_Noisy_Results_P1_random_init_10_graphs_cvar_violations.pdf), [`resource_interaction_graphs_Noisy_Results_P1_random_init_10_graphs_cvar_violations.pdf`](results/figures/resource_interaction_graphs_Noisy_Results_P1_random_init_10_graphs_cvar_violations.pdf) | Supplementary, not in the paper |
 
 The penalty-interpolation figure reports the approximation ratio and the
 feasibility probability for each formulation as the penalty coefficients move
